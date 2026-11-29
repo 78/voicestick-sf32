@@ -1,0 +1,9 @@
+.DS_Store
+*.kicad_prl
+*.lck
+*-backups/
+
+/out/
+/a0/fab/
+/a1/fab/
+/a0/kicad/3dmodels/
