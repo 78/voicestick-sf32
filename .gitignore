@@ -39,3 +39,11 @@ __pycache__/
 !/a2.1/images/A2.1-4Layer-Copper.png
 !/a2.1/images/A2.1-3D-Top-Isometric.png
 !/a2.1/images/A2.1-Exploded-Assembly.png
+
+/a2.2/*.zip
+/a2.2/VoiceStick-SF32-A2-2/
+/a2.2/checks/
+/a2.2/step/
+/a2.2/images/*
+!/a2.2/images/A2.2-4Layer-Copper.png
+!/a2.2/images/A2.2-3D-Top-Isometric.png
