@@ -2,14 +2,16 @@
 
 English · [简体中文](README_ZH.md)
 
-A0 and A1 share the SiFli SF32LB52-MOD-1-N16R8 module, a PDM microphone, an RGB LED, and a TI BQ25185 single-cell Li-ion charger. Both revisions use the same main recording button, right-side cancel button, Bluetooth audio workflow, and UART for initial flashing. **A1 is the revision sent for prototyping.**
+A0 and A1 share the SiFli SF32LB52-MOD-1-N16R8 module, a PDM microphone, an RGB LED, and a TI BQ25185 single-cell Li-ion charger. Both revisions use the same main recording button, right-side cancel button, Bluetooth audio workflow, and UART for initial flashing. **The current A1 files contain the 2026-12-01 pad connection fix. The original prototype had point contacts at both ends of RGB_BUF. Use the revised fabrication files for a new build.**
 
 ## Board revisions
 
 | Revision and design files | Dimensions (length × width) | Controls and power |
 | --- | --- | --- |
 | [A0 · KiCad](a0/kicad/voicestick-sf32.kicad_pro) | PCB 58 × 25.70 mm, enclosure 62 × 29 mm | Two buttons on the left select the previous or next item. Firmware manages standby. |
-| [A1 · EasyEDA Pro](a1/VoiceStick-SF32-A1-Antenna.eprj2) | PCB 50 × 30.7 mm, target enclosure 54 × 34 mm | A slide switch on the left cuts power to the module in OFF while the battery can still charge. The BMI270 supports shake-to-cancel. The USB-C SBU pins also expose the flashing UART. |
+| [A1 · EasyEDA Pro](a1/VoiceStick-SF32-A1-U7.eprj2) | PCB 50 × 30.7 mm, target enclosure 54 × 34 mm | A slide switch on the left cuts power to the module in OFF while the battery can still charge. The BMI270 supports shake-to-cancel. The USB-C SBU pins also expose the flashing UART. |
+| [A2 · KiCad](a2/README.md) | PCB 50 × 28 mm, enclosure 54 × 32 mm | Four-layer board with a bare SF32LB525UC6, a haptic motor, and an audio amplifier. Prototyped upright-header baseline in [a2/README.md](a2/README.md). |
+| [A2.1 · EasyEDA Pro](a2.1/README.md) | PCB 50 × 28 mm, enclosure 54 × 32 mm | Latest finalized revision with left-entry battery header `J2`, bottom-entry speaker header `J4`, centered `2.54 mm` dual-row test grid, and reworked four-layer layout. See [a2.1/README.md](a2.1/README.md). |
 
 ## Shared circuits and interfaces
 
@@ -53,26 +55,18 @@ After applying the board configuration, read PA44 once to handle a cable already
 
 ## Fabrication and assembly
 
-| Revision | PCB dimensions | Layers and thickness | Top-side SMT |
-| --- | --- | --- | --- |
-| A0 | 58 × 25.70 mm | Two layers, 1.0 mm | 42 placements. Hand-solder SW1. |
-| A1 | 50 × 30.7 mm | Two layers, 1.0 mm | 49 placements. Hand-solder SW1. |
+| Revision | PCB and assembly |
+| --- | --- |
+| A0 | 58 × 25.70 mm, two layers, 1.0 mm thick. Assemble 42 top-side SMT placements and hand-solder SW1. Export Gerbers, drill files, BOM, and CPL from [A0 KiCad](a0/kicad/voicestick-sf32.kicad_pro). |
+| A1 | 50 × 30.7 mm, two layers, 1.0 mm thick. Assemble 49 top-side SMT placements and hand-solder SW1. Export Gerbers and drill files from the EasyEDA Pro project linked above. Local fabrication exports are kept under `a1/fab/`. |
+| A2 | 50 × 28 mm, four layers (3313 stackup), 1.0 mm thick, 92 top-side SMT placements, hand-soldered SW1. See [A2 README](a2/README.md) for component sourcing, RF feed impedance, and enclosure fit. |
+| A2.1 | 50 × 28 mm, four layers (3313 stackup), 1.0 mm thick, top-side SMT with hand-soldered J2, J4, and SW1. Export manufacturing files directly from [VoiceStick-SF32-A2.1.epro2](a2.1/VoiceStick-SF32-A2.1.epro2); see [A2.1 README](a2.1/README.md) for 4-layer copper, 3D, and exploded assembly views. |
 
-Export Gerbers, drill files, the SMT BOM and the component placement file (CPL) to `out/a0/` or `out/a1/`. Keep the Gerber, drill and CPL origins aligned, and check component orientation in the fabricator's assembly preview. The SMT BOM and CPL should contain the same designators.
+**For this A1 build, leave R22 unpopulated and retain both pads. Fit R11 and R17 (C25741, two per board).** R11 pulls down the RGB data line and R17 pulls down the charge-disable signal. SW4 is an XKB TS-1010B-B-A (C381061) and SW5 is an Alps SSSS811101 (C109335). TP1–TP6 are exposed test pads on the back. Minimum trace width is 0.13 mm and minimum via drill is 0.25 mm. The assembly STEP is kept locally. It omits R22 and uses a switch model with the same outline as SW1 for fit checks. [Routing and antenna checks](a1/antenna-check.json)
 
-### A0 · KiCad 10
+**A0 notes:** The [enclosure and keycap model](a0/enclosure-29x62.step) is available as STEP. For component rendering in KiCad, place optional STEP models in `a0/kicad/3dmodels/` under the filenames referenced by the footprints. A0 uses a 250 mAh protected battery pack. J2 is a SHOUHAN 1.25-2P (C393945) with mating housing C7437163 and crimp terminals C19192974. Check harness polarity against the pin numbers before connecting it. [Connector drawing](https://atta.szlcsc.com/upload/public/pdf/source/20190521/C393945_901596BDF8E8ACEC9A1CC39C3294128D.pdf)
 
-- Plot both copper, solder mask, paste and silkscreen layers, plus `Edge.Cuts`. Generate separate plated and non-plated Excellon drill files. Use the board origin for the Gerbers, drills and placement data.
-- Export the schematic BOM with the `LCSC` field and use it as the JLCPCB part-number column. Export top-side SMD placements in millimetres, with DNP components excluded. Filter the SMT BOM to the 42 designators in the CPL. Keep SW1 in the full-board BOM for hand assembly. Exclude bare test pads TP1–TP6 from the parts order.
-- The [enclosure and keycap model](a0/enclosure-29x62.step) is available as STEP. For component rendering, place optional STEP models in `a0/kicad/3dmodels/` under the filenames referenced by the KiCad footprints.
-
-A0 uses a 250 mAh protected battery pack. J2 is a SHOUHAN 1.25-2P (C393945) with mating housing C7437163 and crimp terminals C19192974. Check harness polarity against the pin numbers before connecting it. [Connector drawing](https://atta.szlcsc.com/upload/public/pdf/source/20190521/C393945_901596BDF8E8ACEC9A1CC39C3294128D.pdf)
-
-### A1 · EasyEDA Pro
-
-Export Gerbers and drill files from the PCB, and use the project's supplier part numbers for the BOM. For this build, **exclude R22 and hand-soldered SW1 from both SMT files**. Retain both R22 pads on the PCB, and fit R11 and R17 (C25741, two per board). Exclude the bare TP1–TP6 test pads from the assembly files. Verify that the BOM and CPL contain the same 49 designators.
-
-R11 pulls down RGB data and R17 pulls down charge-disable. SW4 is an XKB TS-1010B-B-A (C381061) and SW5 is an Alps SSSS811101 (C109335). Minimum trace width is 0.13 mm and minimum via drill is 0.25 mm.
+The A1 pad revision passed DRC after reopening and a separate check on the exported Gerbers. The narrowest trace is 0.13 mm. Local connections were tested for a continuous 0.12 mm copper path, and both layers were checked for unterminated tracks. Signal bridges from an adjacent via into a pad are checked at 0.25 mm, and supply bridges at their respective branch widths. Preserve pad-to-via connections when simplifying routes. Remove a segment only after its replacement passes the local copper-width check. To check a fresh export, run `uv run a1/checks/check_copper.py <Gerber.zip>`. [Copper verification results](a1/copper-check.json)
 
 ## Standby power and prototype validation
 
@@ -91,6 +85,6 @@ The following A1 checks are pending measurements on the prototypes.
 | Custom flashing UART on SBU | SBU1 / TP1 is board TX (PA19), SBU2 / TP2 is board RX (PA18), and TP3 is ground. Each signal has 100 Ω in series. U6 protects only USB D+/D−. Flipping the custom plug swaps TX and RX. When the target is off, an idle-high adapter TX can backfeed the module through the series resistor. | For initial flashing, use 3.3 V logic with fixture RX to TP1, TX to TP2, and a common ground. Keep both fixture lines high-impedance while the target is off. Apply target power and determine plug orientation before driving TX. Standard USB D+/D− serve the native USB device interface. With firmware already installed, use the sftool option `--before no_reset` with a manual power cycle. Verify the cold-boot handshake and discharge time. Before opening SBU to accessories, evaluate ESD protection on both lines, overvoltage protection against a short to 5 V, and isolation while powered off. [SiFli module checklist, item 14](https://downloads.sifli.com/user%20manual/DS5203-SF32LB52-MOD-1%E6%8A%80%E6%9C%AF%E8%A7%84%E6%A0%BC%E4%B9%A6%20V0p3.pdf#page=36) · [sftool instructions](https://github.com/OpenSiFli/sftool) |
 | USB signal integrity | J1 D+/D− run through U6 to PA35/36 on U1. A1 has no footprints for 22 Ω series resistors. The SiFli reference schematic shows a direct connection. The guide calls for a good ESD ground connection and 90 Ω differential routing. | Verify enumeration, repeated hot-plugging, and sustained transfers on Windows and macOS, both directly and through a dock. If compatibility issues appear, check the fabrication stack-up, differential impedance, return paths at layer transitions, and waveforms before deciding whether to add module-side series resistor footprints. [SiFli USB reference schematic](https://raw.githubusercontent.com/OpenSiFli/SiFli-Wiki/main/source/zh_CN/hardware/assets/52xB/sf32lb52X-B-SCH-USB.png) |
 | BMI270 and shake gestures | The BMI270 uses VOUT2. INT1 and INT2 are unconnected. Firmware can power and poll the IMU during recording, confirmation, or motion-control use. Shake wake is unavailable in deep sleep with VOUT2 off. | After each power-up, load the BMI270 configuration and verify initialization before testing shake-to-cancel and motion sampling. If a later revision needs shake wake, retain a low-power supply to the IMU, route an interrupt to a wake-capable GPIO, and measure the standby cost. [Bosch BMI270 datasheet](https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi270-ds000.pdf) |
-| Antenna clearance and shorter enclosure | Both layers are free of copper directly under the antenna. In the region toward the tail, the closest trace or component copper is 1.825 mm away on the top layer and 2.205 mm on the bottom. Figure 8-5 in the module manual shows a 15 mm lateral clearance reference. | With the same phone, orientation, and distance, compare Bluetooth RSSI, packet loss, and sustained audio transfers on the bare board, in the enclosure with the battery installed, and held in the hand. If performance is inadequate, first adjust the antenna's position relative to the battery, metal parts, and tail-side copper. A 52 mm enclosure is a candidate for the next revision. Recheck antenna clearance, screw bosses, battery fit, and USB-C plug clearance before shortening it. [SiFli module antenna layout guide](https://downloads.sifli.com/user%20manual/DS5203-SF32LB52-MOD-1%E6%8A%80%E6%9C%AF%E8%A7%84%E6%A0%BC%E4%B9%A6%20V0p3.pdf) |
+| Antenna clearance and shorter enclosure | Both layers are free of copper directly under the antenna. In the region toward the tail, the closest trace or component copper is 1.825 mm away on the top layer and 2.205 mm on the bottom. Figure 8-5 in the module manual shows a 15 mm lateral clearance reference. | With the same phone, orientation, and distance, compare Bluetooth RSSI, packet loss, and sustained audio transfers on the bare board, in the enclosure with the battery installed, and held in the hand. If performance is inadequate, first adjust the antenna's position relative to the battery, metal parts, and tail-side copper. A 52 mm enclosure is a candidate for the next revision. Recheck antenna clearance, screw bosses, battery fit, and USB-C plug clearance before shortening it. [Antenna clearance measurements](a1/antenna-check.json) · [SiFli module antenna layout guide](https://downloads.sifli.com/user%20manual/DS5203-SF32LB52-MOD-1%E6%8A%80%E6%9C%AF%E8%A7%84%E6%A0%BC%E4%B9%A6%20V0p3.pdf) |
 
 For the first prototypes, record **battery-only mean sleep current, USB insertion wake results, peak VSYS at U1, and SW5 inrush peak and pulse width**. Include the sample ID, firmware version, sleep mode, battery voltage, and power source. Record hard-off current separately from standby current with SW5 ON so that the next revision can distinguish circuit losses from firmware behavior.

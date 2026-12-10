@@ -1,0 +1,43 @@
+{
+  "footprintCheck": {
+    "part": "C42924267",
+    "comparedPads": 68,
+    "maxPadCenterDiffMm": 0.01016,
+    "maxCopperOutlineDiffMm": 0.01026,
+    "source": "COMM-SMD_L27.9-W18.0-P1.10_SF32LB52-MOD-1-N16R8"
+  },
+  "nativeReopenDrc": 0,
+  "unconnectedNets": 0,
+  "trackAnglesOutside0_45_90": 0,
+  "minTraceWidthMm": 0.13,
+  "minDrillMm": 0.25,
+  "before": {
+    "1": {
+      "copperMm2": 7.1405,
+      "nearestCopperMm": 1.825,
+      "groundPourMm2": 0.0,
+      "directlyUnderAntennaMm2": 0.0
+    },
+    "2": {
+      "copperMm2": 5.1454,
+      "nearestCopperMm": 2.205,
+      "groundPourMm2": 0.0,
+      "directlyUnderAntennaMm2": 0.0
+    }
+  },
+  "after": {
+    "1": {
+      "copperMm2": 7.151,
+      "nearestCopperMm": 1.825,
+      "groundPourMm2": 0.0,
+      "directlyUnderAntennaMm2": 0.0
+    },
+    "2": {
+      "copperMm2": 5.1454,
+      "nearestCopperMm": 2.205,
+      "groundPourMm2": 0.0,
+      "directlyUnderAntennaMm2": 0.0
+    }
+  },
+  "comparison": "A1 prototype vs A1 copper revision (2026-12-01)"
+}

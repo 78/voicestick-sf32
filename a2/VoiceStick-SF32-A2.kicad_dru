@@ -1,0 +1,44 @@
+(version 1)
+
+(rule "AE1 keepout allows only its front RF feed"
+  (condition "A.Type == 'Track' && A.intersectsArea('AE1 RF keepout') && (A.Layer != 'F.Cu' || A.NetName != 'RF_ANT')")
+  (constraint disallow track))
+
+(rule "AE1 keepout allows only the front antenna pads and body"
+  (condition "A.intersectsArea('AE1 RF keepout') && ((A.Type == 'Pad' && (!A.memberOfFootprint('AE1') || A.Layer != 'F.Cu')) || (A.Type == 'Footprint' && (A.Reference != 'AE1' || A.Layer != 'F.Cu')))")
+  (constraint disallow pad footprint))
+
+# L2 is the common reference plane, with the antenna-area clearance defined above.
+(rule "L2 reserved for the ground reference"
+  (condition "A.Type == 'Track' && A.Layer == 'In1.Cu'")
+  (constraint disallow track))
+
+(rule "Component holes keep their clearance"
+  (condition "A.Pad_Type == 'Through-hole' || A.Pad_Type == 'NPTH, mechanical'")
+  (constraint hole_clearance (min 0.25mm)))
+
+# CORE_BUCK is the BUCK_FB feedback/output net. SiFli specifies more than 0.25 mm.
+(rule "SiFli BUCK_FB minimum width"
+  (condition "A.Type == 'Track' && A.NetName == 'CORE_BUCK'")
+  (constraint track_width (min 0.26mm)))
+
+(rule "L1 body excludes unrelated top-layer tracks"
+  (condition "A.Type == 'Track' && A.Layer == 'F.Cu' && A.intersectsArea('L1 body copper pour keepout') && A.NetName != 'BUCK_LX' && A.NetName != 'CORE_BUCK'")
+  (constraint disallow track))
+
+(rule "AMP_OUTN inner-layer minimum width"
+  (condition "A.Type == 'Track' && A.NetName == 'AMP_OUTN' && A.Layer == 'In2.Cu'")
+  (constraint track_width (min 0.30mm)))
+
+(rule "Minimum included angle between connected tracks"
+  (constraint track_angle (min 90)))
+
+# Apply to same-net copper as well. Only chip exposed GND pads are exempt.
+(rule "Via drill outside component pad copper"
+  (condition "A.Type == 'Via' && B.Type == 'Pad' && !(A.NetName == 'GND' && B.NetName == 'GND' && ((B.memberOfFootprint('U1') && B.Pad_Number == '69') || (B.memberOfFootprint('U2') && B.Pad_Number == '11') || (B.memberOfFootprint('U4') && B.Pad_Number == '9')))")
+  (constraint physical_hole_clearance (min 0.05mm)))
+
+(rule "Separate via annulus from ordinary component pad copper"
+  (layer outer)
+  (condition "A.Type == 'Via' && B.Type == 'Pad' && !(A.NetName == 'GND' && B.NetName == 'GND' && ((B.memberOfFootprint('U1') && B.Pad_Number == '69') || (B.memberOfFootprint('U2') && B.Pad_Number == '11') || (B.memberOfFootprint('U4') && B.Pad_Number == '9')))")
+  (constraint physical_clearance (min 0.015mm)))

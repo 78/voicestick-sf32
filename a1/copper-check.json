@@ -1,0 +1,55 @@
+{
+  "nets": 37,
+  "min_trace_mm": 0.13,
+  "test_corridor_mm": 0.12,
+  "joint_checks": {
+    "pad/track": 279,
+    "pad/via": 22,
+    "track/track": 459,
+    "track/via": 266
+  },
+  "issues": [],
+  "project_sha256": "7f3f331ad1b1f3849d7e8b37f9ee41c1a1f991639b1f0bcd2e61f9e030adfa19",
+  "gerber_sha256": "5fb1b7607b3d84233085336fd9c2846a4b2892c70acea1723e6464fa35eaf56d",
+  "native_drc_violations": 0,
+  "physical_pad_records_on_named_nets": 199,
+  "vias": 135,
+  "min_via_drill_mm": 0.25,
+  "changed_pad_designator_pin_pairs": 95,
+  "tracks_before": 524,
+  "tracks_after": 586,
+  "removed_track_ids": 49,
+  "added_track_ids": 111,
+  "usb_drawn_length_difference_mm": 0.01874,
+  "gerber_trace_to_pad_overlap_mm2": {
+    "J1.A5": 0.20519,
+    "J1.A8": 0.2048,
+    "R12.1": 0.10163,
+    "U3.4": 0.09791
+  },
+  "revised_signal_bridge_width_mm": 0.25,
+  "widened_bridge_count": 13,
+  "trace_endpoints_checked": 1172,
+  "last_revision": {
+    "previous_gerber_sha256": "d217731fa24044cf10d67eb1d8c816a9ab8b46862b701dda08aacd0fd810b3cb",
+    "gerber_sha256": "5fb1b7607b3d84233085336fd9c2846a4b2892c70acea1723e6464fa35eaf56d",
+    "project_sha256": "7f3f331ad1b1f3849d7e8b37f9ee41c1a1f991639b1f0bcd2e61f9e030adfa19",
+    "target_net": "VOUT2_3V3",
+    "layer": "top",
+    "local_tracks_removed": 3,
+    "local_tracks_added": 2,
+    "local_trace_width_mm": 0.255,
+    "local_copper_change_bounds_mm": [
+      28.5,
+      -23.24,
+      29.59516,
+      -22.6425
+    ],
+    "remote_top_pour_difference_mm2": 1.051373132499782e-07,
+    "remote_top_difference_within_mm": 0.001,
+    "top_copper_symmetric_difference_mm2": 0.156485,
+    "bottom_copper_change_mm2": 0,
+    "unchanged_landings_rechecked": 25,
+    "tracks_after": 586
+  }
+}
