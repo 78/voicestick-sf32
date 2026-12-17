@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7fa" />
+    <title>VoiceStick A3 · R11 / S2 · SF32</title>
+    <link rel="stylesheet" href="./studio.css?v=R11-S2-f1a2509d" />
+    <link rel="icon" href="./favicon.ico?v=2" sizes="16x16 32x32 48x48" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./" aria-label="VoiceStick">
+        <svg
+          viewBox="0 0 32 32"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.6"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M3 14v5m6.5-11v16M16 3v26m6.5-20v14M29 13v6" /></svg
+        >VoiceStick
+      </a>
+      <nav></nav>
+      <div class="links">
+        <button id="share"></button>
+        <a href="https://github.com/78/voicestick-sf32" target="_blank" rel="noopener" id="repo">GitHub</a>
+      </div>
+    </header>
+    <main>
+      <section id="studio">
+        <div class="intro">
+          <div class="series"><i></i>SF32 <span>/</span> <b id="revision"></b></div>
+          <h1>VoiceStick <em>A3</em></h1>
+        </div>
+        <div id="scene" tabindex="0">
+          <div id="shadow">
+            <div></div>
+            <div></div>
+          </div>
+          <canvas id="cv"></canvas>
+          <img id="copper" alt="" draggable="false" hidden />
+          <img id="poster" alt="VoiceStick A3" hidden />
+          <div id="loading" role="status">···</div>
+        </div>
+        <div class="toolbar">
+          <div class="tools">
+            <button id="spin"></button><button id="home"></button> <i></i><button id="less"></button
+            ><output id="ratio">100%</output><button id="more"></button> <i></i><button id="full"></button>
+          </div>
+          <p id="tip"></p>
+        </div>
+      </section>
+      <aside>
+        <section id="themes">
+          <div class="label">
+            <h2 id="themeTitle"></h2>
+            <span id="count"></span>
+          </div>
+          <div id="swatches"></div>
+          <button class="row" id="custom"></button>
+        </section>
+        <section id="editor" hidden>
+          <button class="back" id="back"></button>
+          <div id="parts"></div>
+          <button class="row" id="restore"></button>
+        </section>
+        <section id="explode" hidden>
+          <div id="details"></div>
+          <div id="assemblyControls">
+            <div class="label">
+              <h2 id="explodeTitle"></h2>
+              <output id="amount"></output>
+            </div>
+            <input id="distance" type="range" min="0" max="100" value="100" />
+            <div id="groups"></div>
+            <button class="row" id="all"></button>
+          </div>
+          <div id="detailInfo" hidden>
+            <h2 id="detailTitle"></h2>
+            <p id="detailText"></p>
+            <div id="stroke" hidden>
+              <div class="label">
+                <label id="pushLabel" for="travel"></label><output id="pushValue" for="travel"></output>
+              </div>
+              <input type="range" id="travel" min="0" max="35" step="1" value="0" />
+              <div class="label"><span id="gap"></span><span id="act"></span></div>
+            </div>
+            <p id="detailNote"></p>
+          </div>
+        </section>
+        <section id="board" hidden>
+          <h2 id="boardTitle"></h2>
+          <div id="sides"></div>
+          <p id="sideInfo"></p>
+          <dl id="spec"></dl>
+        </section>
+        <section id="layers" hidden>
+          <h2 id="copperTitle"></h2>
+          <div id="stack"></div>
+          <p id="layerInfo"></p>
+        </section>
+      </aside>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <script src="./render.js?v=R11-S2-f1a2509d"></script>
+    <script src="./studio.js?v=R11-S2-f1a2509d"></script>
+  </body>
+</html>
