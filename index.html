@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#f5f7fa" />
-    <title>VoiceStick A3 · R11 / S2 · SF32</title>
-    <link rel="stylesheet" href="./studio.css?v=R11-S2-f1a2509d" />
+    <title>VoiceStick A3 · R11 / S3.8 · SF32</title>
+    <link rel="stylesheet" href="./studio.css?v=R11-S3.8-cb165f09" />
     <link rel="icon" href="./favicon.ico?v=2" sizes="16x16 32x32 48x48" />
   </head>
   <body>
@@ -46,7 +46,8 @@
         </div>
         <div class="toolbar">
           <div class="tools">
-            <button id="spin"></button><button id="home"></button> <i></i><button id="less"></button
+            <button id="spin"></button><select id="angle"></select>
+            <button id="home"></button> <i></i><button id="less"></button
             ><output id="ratio">100%</output><button id="more"></button> <i></i><button id="full"></button>
           </div>
           <p id="tip"></p>
@@ -81,11 +82,27 @@
             <h2 id="detailTitle"></h2>
             <p id="detailText"></p>
             <div id="stroke" hidden>
+              <div class="button-options">
+                <label id="caseToggle"><input type="checkbox" id="housing" checked /><span id="housingLabel"></span></label>
+                <label id="keyHeight"><span id="keyHeightLabel"></span><select id="projection"></select></label>
+              </div>
               <div class="label">
                 <label id="pushLabel" for="travel"></label><output id="pushValue" for="travel"></output>
               </div>
-              <input type="range" id="travel" min="0" max="35" step="1" value="0" />
+              <input type="range" id="travel" min="0" max="30" step="1" value="0" />
               <div class="label"><span id="gap"></span><span id="act"></span></div>
+              <div id="ribSection" hidden>
+                <div class="label"><span id="ribLabel"></span><output id="ribGap" for="travel"></output></div>
+                <!-- Horizontal section at Z = 5 mm. SVG units are mm, positive Y toward the exterior. -->
+                <svg viewBox="7.5 0 17 4.6" aria-hidden="true">
+                  <path fill="#c1cedc" d="M7.5 2.52H8.48V2.92H23.52V2.52H24.5V3.98H7.5Z" />
+                  <g fill="#176bb3">
+                    <rect x="10.52" y=".2" width="1.6" height="1.2" />
+                    <rect x="19.88" y=".2" width="1.6" height="1.2" />
+                  </g>
+                  <rect id="cancelFlange" fill="#dd8e25" x="9.7" y="1.85" width="12.6" height="1.07" />
+                </svg>
+              </div>
             </div>
             <p id="detailNote"></p>
           </div>
@@ -104,7 +121,7 @@
       </aside>
     </main>
     <div id="toast" role="status" hidden></div>
-    <script src="./render.js?v=R11-S2-f1a2509d"></script>
-    <script src="./studio.js?v=R11-S2-f1a2509d"></script>
+    <script src="./render.js?v=R11-S3.8-cb165f09"></script>
+    <script src="./studio.js?v=R11-S3.8-cb165f09"></script>
   </body>
 </html>

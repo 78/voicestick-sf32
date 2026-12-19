@@ -177,18 +177,18 @@ const tabs = options(
 )
 const names = tr(
   [
-    '上盖与四个卡扣',
+    '上盖、挂钩与弹扣',
     '主键帽',
     '侧键',
     '进声围框与导光件',
-    '电池、马达与线束',
+    '电池、马达与出线板',
     '内部螺丝 × 2',
     '机械轴',
     'PCB 与元件',
     '下壳',
   ],
   [
-    'Lid & four clips',
+    'Lid, hooks & clips',
     'Keycap',
     'Buttons',
     'Light guide & mic ports',
@@ -222,23 +222,55 @@ const detailGroups = [
   Array.from({ length: 10 }, (_, i) => [3, 6, 7, 8, 9].includes(i)),
   Array(10).fill(true),
   Array.from({ length: 10 }, (_, i) => i === 3 || i === 8),
+  Array.from({ length: 10 }, (_, i) => i === 1 || i === 5),
+  Array.from({ length: 10 }, (_, i) => i === 1),
+  Array.from({ length: 10 }, (_, i) => i !== 1),
+  Array(10).fill(true),
 ]
 const details = options(
   $('details'),
-  tr(['零件分解', '内部螺丝', '按压位置', '右侧键'], ['Parts', 'Screws', 'Release', 'SW4']),
+  tr(
+    ['零件分解', '内部螺丝', '按压位置', '右侧键', '双托板', '上盖内侧', '横放电池', '左侧键'],
+    ['Parts', 'Screws', 'Release', 'SW4', 'Motor', 'Lid', 'Battery', 'Slider'],
+  ),
   (i) => {
     setDetail(i)
     reset()
   },
 )
 const travel = $('travel')
-$('pushLabel').textContent = tr('按压距离', 'Button travel')
+const housing = $('housing')
+const projection = $('projection')
+$('keyHeightLabel').textContent = tr('外凸', 'Height')
+projection.add(new Option('1.2 mm', '12'))
+projection.add(new Option(tr('1.0 mm 对比', '1.0 mm test'), '10'))
+projection.value = params.get('height') === '10' ? '10' : '12'
+projection.onchange = () => {
+  if (!housing.checked) housing.checked = true
+  if (!profile) reset()
+  profile = true
+  mat = orient(detail === 3 ? 90 : -90, 65)
+  focus = [detail === 3 ? 16 : -16, 11, -3.6]
+  invalidate()
+}
+let profile = false
+const isButton = () => detail === 3 || detail === 7
+$('housingLabel').textContent = tr('显示外壳', 'Show housing')
+housing.onchange = () => reset()
 function strokeInfo() {
   const mm = (n) => (n / 100).toFixed(2) + ' mm'
   const t = +travel.value
+  const free = 10
+  $('ribSection').hidden = detail !== 3
+  if (detail === 3) {
+    $('ribLabel').textContent = tr('挡筋与挡翼间隙', 'Stop clearance')
+    $('ribGap').textContent = mm(45 - t)
+    $('cancelFlange').setAttribute('y', (1.85 - t / 100).toFixed(2))
+  }
   $('pushValue').textContent = mm(t)
-  $('gap').textContent = tr('间隙 ', 'Gap ') + mm(Math.max(0, 15 - t))
-  $('act').textContent = tr('推头行程 ', 'Plunger ') + mm(Math.max(0, t - 15))
+  $('gap').textContent = tr('剩余空程 ', 'Gap ') + mm(Math.max(0, free - t))
+  $('act').textContent =
+    (detail === 7 ? tr('拨杆行程 ', 'Lever ') : tr('推头行程 ', 'Plunger ')) + mm(Math.max(0, t - free))
 }
 travel.oninput = () => {
   strokeInfo()
@@ -246,23 +278,57 @@ travel.oninput = () => {
 }
 function setDetail(i) {
   detail = i
-  $('studio').classList.toggle('closeup', i === 3)
+  $('studio').classList.toggle('closeup', i >= 3)
   select(details, i)
   $('assemblyControls').hidden = i !== 0
   $('detailInfo').hidden = i === 0
-  $('stroke').hidden = i !== 3
+  $('stroke').hidden = !isButton()
   if (!i) return
+  if (isButton()) {
+    travel.max = i === 7 ? 160 : 30
+    travel.value = 0
+    travel.dir = i === 7 ? 'rtl' : 'ltr'
+    $('pushLabel').textContent = i === 7 ? tr('拨动距离', 'Slider travel') : tr('按压距离', 'Button travel')
+    strokeInfo()
+  }
+  if (i >= 4) {
+    const [title, text, note] = [
+      [
+        tr('马达双托板', 'Motor supports'),
+        tr('两块蓝色托板与上盖一体成型。马达粘在上盖内顶，出线板朝内顶。', 'The two blue supports are integral to the lid. The motor adheres to the inside of the lid with its terminal board facing the adhesive side.'),
+        tr('蓝色仅标示托板位置，实际与上盖同色。已隐藏电池和引线。', 'The supports print in the lid color. Battery and leads hidden for clarity.'),
+      ],
+      [
+        tr('上盖内侧', 'Inside the lid'),
+        tr('左侧旧线槽已填平，四个定位耳各预压 0.04 mm。先挂住麦克风端，再压合 USB-C 端。', 'The left wire recess is filled. Each of the four tabs has 0.04 mm of nominal interference. Hook the mic end first, then press down the USB-C end.'),
+        tr('蓝色标出取消键的两条挡筋。与挡翼的间隙从静止时的 0.45 mm 减至直按到底的 0.15 mm。', 'Blue marks both stops for the cancel button. The gap to the flange goes from 0.45 mm at rest to 0.15 mm at full travel.'),
+      ],
+      [
+        tr('横放电池', 'Battery placement'),
+        tr('电池尺寸为 23 × 19.5 × 6 mm。长边横跨机身，短边沿主键到 USB-C 的方向。', 'The 23 × 19.5 × 6 mm battery spans the case width. Its short side runs from the key toward USB-C.'),
+        tr('已隐藏上盖。电池按 0.20 mm 双面胶贴在上盖内侧，引线走向仅供参考。', 'Lid hidden. The battery attaches to the lid with 0.20 mm tape. Lead routing is illustrative.'),
+      ],
+      [
+        tr('左侧电源拨钮', 'Power slider'),
+        tr('向左拖动滑块，拨钮先走 0.10 mm 空程，随后拨叉带动开关拨杆移动 1.50 mm。', 'Drag left to take up 0.10 mm of play, then move the switch lever by 1.50 mm.'),
+        tr('靠 USB-C 的旧线槽已填平，拨钮行程不变。隐藏外壳可看拨叉。打印版外凸 1.2 mm。', 'Filling the recess toward USB-C leaves slider travel unchanged. Hide the housing to see the fork. The print projects 1.2 mm.'),
+      ],
+    ][i - 4]
+    $('detailTitle').textContent = title
+    $('detailText').textContent = text
+    $('detailNote').textContent = note
+    return
+  }
   if (i === 3) {
     $('detailTitle').textContent = tr('右侧取消键 · SW4', 'Cancel button · SW4')
     $('detailText').textContent = tr(
-      '拖动滑块，观察侧键与白色推头的接触。前 0.15 mm 为空程，随后推头向内移动 0.20 mm。',
-      'Drag to close the 0.15 mm gap, then move the white plunger through its 0.20 mm stroke.',
+      '拖动滑块，观察按键向壳内移动。前 0.10 mm 为空程，随后推头向内移动 0.20 mm。',
+      'Drag to close the 0.10 mm gap, then move the white plunger through its 0.20 mm stroke.',
     )
     $('detailNote').textContent = tr(
-      'ALPS SKRTLAE010 · C110293。为看清接触面，已隐藏外壳。按标称尺寸演示，实际手感以试装为准。',
-      'ALPS SKRTLAE010 · C110293. Housing hidden for clarity. Nominal dimensions only. Check feel on a prototype.',
+      '蓝色是上盖挡筋，橙色是取消键挡翼。打印版外凸 1.2 mm。',
+      'Blue shows the lid stops, orange the button flange. The print projects 1.2 mm.',
     )
-    strokeInfo()
     return
   }
   const screws = i === 1
@@ -275,17 +341,17 @@ function setDetail(i) {
         'Two M2×3 low-profile screws, highlighted in gold, pass through the existing R11 mounting holes into the base.',
       )
     : tr(
-        '同时轻按上盖两处橙色区域，向麦克风方向推，轻提 USB-C 端。后扣松开后，再逐步抬起上盖。',
-        'Press both orange areas toward the microphone and gently lift the USB-C end. Ease the lid up once the two rear clips disengage.',
+        '同时向内按两处橙色区域，先抬起 USB-C 端。再把上盖往 USB-C 方向轻带，让麦克风端的两个挂钩退出。',
+        'Press both orange areas inward and lift the USB-C end first. Slide the lid toward USB-C to free the two hooks at the mic end.',
       )
   $('detailNote').textContent = screws
     ? tr(
-        '上下壳由四个卡扣连接。底部没有外露螺丝。',
-        'Four clips join the shell halves. No screws are exposed underneath.',
+        '上盖由两个挂钩和两个弹扣固定。底部没有外露螺丝。',
+        'Two hooks and two clips secure the lid. No screws are exposed underneath.',
       )
     : tr(
-        'S2 仍需试装。单按正中可能顶到马达，双点按压的仿真最小间隙约 0.04 mm。遇阻请停止。',
-        'S2 awaits physical testing. Pressing the center may hit the motor. Simulated clearance with both points pressed is as low as 0.04 mm. Stop if you feel resistance.',
+        '橙色仅标示试按位置。拆盖时托住上盖，给马达和电池引线留出余量。实际松紧需试装确认。',
+        'Orange marks indicate where to press. Support the lid and leave slack in the motor and battery leads. Verify retention on a prototype.',
       )
 }
 let unfolding
@@ -369,6 +435,7 @@ let mode = 0,
 let pending = false,
   draw,
   spinning = false,
+  turn = null,
   lastFrame = 0,
   failed = false
 const noMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -382,7 +449,38 @@ function orient(az, el) {
     v = Math.cos(b)
   return [c, -s * u, s * v, s, c * u, -c * v, 0, v, u]
 }
+// Orbit the long axis. The changing pitch reveals both ends and levels out
+// when each side button faces the camera.
+function turntable(a) {
+  const c = Math.cos(a), s = Math.sin(a)
+  const pitch = -0.54 * c
+  const u = Math.sin(pitch), v = Math.cos(pitch)
+  return [c, -s * u, s * v, 0, v, u, -s, -c * u, c * v]
+}
+const angles = {
+  '': [tr('视角', 'View'), 61, 48],
+  front: [tr('正面', 'Front'), 0, 90],
+  right: [tr('右侧', 'Right'), 90, 0],
+  rear: [tr('背面', 'Back'), 180, -90],
+  left: [tr('左侧', 'Left'), -90, 0],
+  usb: ['USB-C', 0, 0],
+  mic: [tr('麦克风', 'Mic'), 180, 0],
+}
+const angle = $('angle')
+angle.setAttribute('aria-label', tr('选择整机视角', 'Device view'))
+for (const [value, [name]] of Object.entries(angles)) angle.add(new Option(name, value))
+function lookAt(value) {
+  if (!Object.hasOwn(angles, value)) return
+  reset()
+  angle.value = value
+  const [, az, el] = angles[value]
+  mat = orient(az, el)
+}
+angle.onchange = () => lookAt(angle.value)
 function rotate(dx, dy) {
+  profile = false
+  turn = null
+  angle.value = ''
   const co = Math.cos(dx),
     si = Math.sin(dx),
     c = Math.cos(dy),
@@ -398,7 +496,9 @@ function rotate(dx, dy) {
   invalidate()
 }
 function pixels(w, h) {
-  if (detail === 3) return Math.min(w / 14, h / 18) * zoom
+  if (detail === 4) return Math.min(w / 43, h / 44) * zoom
+  if (detail === 5 || detail === 6) return Math.min(w / 47, h / 80) * zoom
+  if (isButton()) return (housing.checked ? Math.min(w / 28, h / 36) : Math.min(w / 15, h / 20)) * zoom
   if (detail === 1) return Math.min(w / 58, h / 94) * zoom
   if (detail === 2) return Math.min(w / 43, h / 49) * zoom
   const fit =
@@ -406,7 +506,7 @@ function pixels(w, h) {
       ? Math.min(w / 68, h / (85 + spread * 60))
       : mode === 2
         ? Math.min(w / 39, h / 55)
-        : Math.min(w / 73, h / 85)
+        : Math.min(w / 69, h / 93)
   return fit * zoom
 }
 function shadow() {
@@ -437,8 +537,13 @@ function invalidate() {
   pending = true
   requestAnimationFrame((t) => {
     pending = false
-    if (spinning) {
-      rotate(Math.min(50, t - lastFrame) * 0.00068, 0)
+    if (spinning && draw) {
+      const step = Math.max(0, Math.min(100, t - lastFrame)) * (2 * Math.PI / 14000)
+      if (mode === 0) {
+        turn = (turn + step) % (2 * Math.PI)
+        mat = turntable(turn)
+        invalidate()
+      } else rotate(step, 0)
       lastFrame = t
     }
     $('ratio').value = Math.round(zoom * 100) + '%'
@@ -459,27 +564,43 @@ function invalidate() {
 function spin(on) {
   cancelAnimationFrame(unfolding)
   spinning = on
+  if (on) {
+    angle.value = ''
+    if (mode === 0 && turn === null) turn = 0.54
+  }
   $('spin').setAttribute('aria-pressed', on)
-  tool('spin', on ? tr('暂停旋转', 'Pause') : tr('自动旋转', 'Auto rotate'), on ? 'pause' : 'spin')
+  tool('spin', on ? tr('暂停旋转', 'Pause rotation') : tr('360° 自动旋转', 'Rotate 360°'), on ? 'pause' : 'spin')
+  $('spin').append('360°')
   lastFrame = performance.now()
   invalidate()
 }
 function reset() {
+  profile = false
   spin(false)
+  angle.value = ''
+  turn = null
   zoom = 1
   pan = [0, 0]
   focus = [0, 0, 0.38]
   mat = orient(61, 48)
   if (mode === 1) mat = orient(48, 16)
-  if (detail === 3) {
-    mat = orient(-6, 66)
-    focus = [13.25, 11, -4.05]
+  if (isButton()) {
+    const sign = detail === 3 ? 1 : -1
+    mat = housing.checked ? orient(sign * 90, detail === 3 ? 10 : 0) : orient(-sign * 6, 66)
+    focus = housing.checked ? [sign * 12.5, 11, -1.45] : [sign * 13.25, 11, -4.05]
   } else if (detail === 1) {
     mat = orient(23, 74)
     focus = [0, 0, -4]
   } else if (detail === 2) {
     mat = orient(0, 0)
     focus = [0, 0, 0]
+  } else if (detail === 4) {
+    mat = orient(-8, -74)
+    focus = [0, -21, 0]
+  } else if (detail === 5) {
+    mat = orient(0, -75)
+  } else if (detail === 6) {
+    mat = orient(0, 90)
   }
   if (mode === 2) {
     focus = [0, 0, -6.53]
@@ -508,6 +629,7 @@ function show(i) {
   $('loading').hidden = !!draw || i === 3
   $('studio').classList.toggle('fallback', failed && i !== 3)
   $('spin').hidden = i === 3
+  angle.hidden = i !== 0
   copper.hidden = i !== 3
   if (i === 3) setLayer(layer)
   else if (!draw && !failed) loadModel()
@@ -585,7 +707,10 @@ scene.onkeydown = (e) => {
   e.preventDefault()
   const [x, y] = move
   if (mode === 3) shift(x * 30, y * 30)
-  else rotate(x * 0.2, y * 0.2)
+  else {
+    spin(false)
+    rotate(x * 0.2, y * 0.2)
+  }
 }
 $('spin').onclick = () => spin(!spinning)
 $('home').onclick = reset
@@ -618,9 +743,16 @@ $('share').onclick = async () => {
         .join(''),
     )
   q.set('view', mode)
+  if (mode !== 3) q.set('spin', Number(spinning))
+  if (mode === 0 && angle.value) q.set('angle', angle.value)
   if (mode === 1) {
     if (detail) q.set('detail', detail)
-    if (detail === 3) q.set('travel', travel.value)
+    if (isButton()) {
+      q.set('travel', travel.value)
+      q.set('height', projection.value)
+      if (profile) q.set('profile', 1)
+      q.set('shell', Number(housing.checked))
+    }
     q.set('spread', $('distance').value)
     q.set('visible', vis.slice(1).map(Number).join(''))
   }
@@ -692,9 +824,16 @@ layer = read('layer', 3)
 show(read('view', 3))
 if (mode === 1) {
   setSpread(read('spread', 100, 100))
-  travel.value = read('travel', 35)
-  setDetail(read('detail', 3))
+  setDetail(read('detail', details.length - 1))
+  if (isButton()) {
+    housing.checked = !!read('shell', 1, 1)
+    travel.value = read('travel', +travel.max)
+    strokeInfo()
+  }
   reset()
+  if (isButton() && housing.checked && params.get('profile') === '1') projection.onchange()
   const mask = params.get('visible')
   if (/^[01]{9}$/.test(mask)) checks.forEach((c, i) => (c.checked = vis[i + 1] = mask[i] === '1'))
 }
+if (mode === 0 && params.has('angle')) lookAt(params.get('angle'))
+else if (mode !== 3 && read('spin', 1, mode === 0 && !noMotion.matches ? 1 : 0)) spin(true)
